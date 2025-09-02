@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>For Shreya — A Small Universe</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+  /* ----------------- Reset & basics ----------------- */
+  :root{
+    --bg1:#07041a;
+    --bg2:#0b0827;
+    --accent:#ff416c;
+    --accent2:#ffd166;
+    --soft:#ffe6f0;
+    --gold:#ffd700;
+    --glass: rgba(255,255,255,0.06);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,"Helvetica Neue",Arial}
+  body{
+    background: radial-gradient(1200px 600px at 10% 10%, #0f0630 0%, transparent 30%),
+                radial-gradient(900px 400px at 90% 90%, #1c0728 0%, transparent 30%),
+                linear-gradient(180deg,var(--bg1),var(--bg2));
+    color:var(--soft);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+  a{color:inherit}
+
+  /* --------------- Stage layout --------------- */
+  .stage{
+    position:relative;
+    width:100vw;height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    padding:28px;
+    gap:18px;
+  }
+
+  .topbar{
+    width:100%;max-width:1200px;display:flex;align-items:center;justify-content:space-between;
+    margin:auto;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:48px;height:48px;border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),#ff9cc2);
+    display:flex;align-items:center;justify-content:center;font-weight:800;color:#2b052b;
+    box-shadow:0 8px 30px rgba(0,0,0,.5);
+  }
+  .brand h3{margin:0;font-size:18px;font-weight:700}
+  .controls{display:flex;gap:10px;align-items:center}
+
+  .btn{
+    padding:10px 14px;border-radius:12px;border:none;cursor:pointer;font-weight:600;
+    background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    color:var(--soft);backdrop-filter: blur(6px);
+    box-shadow: 0 6px 18px rgba(0,0,0,.45);
+  }
+  .btn:active{transform:translateY(1px)}
+
+  /* --------------- Canvases (stars, fireworks, confetti) --------------- */
+  canvas{
+    position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;
+  }
+  #starsCanvas{z-index:0}
+  #fireworksCanvas{z-index:50}
+  #confettiCanvas{z-index:60}
+
+  /* --------------- Center card / intro --------------- */
+  .hero{
+    z-index:10;
+    max-width:1100px;width:calc(100% - 40px);
+    display:grid;grid-template-columns: 1fr 430px; gap:22px;align-items:center;
+    margin-top:18px;
+  }
+  @media (max-width:980px){ .hero{grid-template-columns:1fr} .rightCol{order:-1} }
+
+  .panel{
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    border-radius:20px;border:1px solid rgba(255,255,255,0.06);
+    padding:22px; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    backdrop-filter: blur(10px);
+  }
+
+  .headline{
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(34px,6vw,56px);
+    line-height:1;
+    background:linear-gradient(90deg,#fff, #ffccd6 40%, #ffd98f 80%);
+    -webkit-background-clip:text;color:transparent;margin:0;
+  }
+  .sub{
+    margin-top:6px;color:#ffdfe9;font-weight:500
+  }
+  .lead{
+    margin-top:14px;color:#ffdfe9;opacity:.95;font-size:16px;
+  }
+
+  /* --------------- Characters / Gifts grid --------------- */
+  .giftsGrid{
+    display:grid;grid-template-columns: repeat(3,1fr); gap:14px; margin-top:18px;
+  }
+  @media (max-width:900px){ .giftsGrid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:520px){ .giftsGrid{grid-template-columns:1fr} }
+
+  .gift{
+    height:160px;border-radius:16px;position:relative;overflow:visible;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    transition: transform .26s cubic-bezier(.2,.9,.3,1), box-shadow .26s;
+    transform-origin:center;
+  }
+  .gift .label{font-weight:700}
+  .gift:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 24px 60px rgba(0,0,0,.48)}
+
+  /* Each gift uses a unique gradient + inner animated character (pure CSS shapes) */
+  .gift--1{background:linear-gradient(135deg,#ff9a9e,#fecfef); border:1px solid rgba(255,255,255,0.06)}
+  .gift--2{background:linear-gradient(135deg,#ffd166,#ffb347)}
+  .gift--3{background:linear-gradient(135deg,#a18cd1,#fbc2eb)}
+  .gift--4{background:linear-gradient(135deg,#76b852,#8DC26F)}
+  .gift--5{background:linear-gradient(135deg,#00c6ff,#0072ff)}
+  .gift--6{background:linear-gradient(135deg,#f857a6,#ff5858)}
+  .gift--7{background:linear-gradient(135deg,#f6d365,#fda085)}
+
+  /* character base */
+  .charWrap{width:110px;height:110px;position:relative;display:flex;align-items:center;justify-content:center}
+  /* simple cute character faces built from CSS */
+  .face{
+    width:78px;height:78px;border-radius:50%;background:#fff;box-shadow: inset 0 -10px 30px rgba(0,0,0,.06);
+    position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  }
+  .eye{width:10px;height:10px;background:#222;border-radius:50%;position:absolute;top:30%}
+  .eye.left{left:28%} .eye.right{right:28%}
+  .smile{width:36px;height:18px;border-bottom:3px solid #ff6b9b;border-radius:0 0 30px 30px;position:absolute;bottom:18%}
+
+  /* wobble animations for characters */
+  .bob{animation: bob 2.6s ease-in-out infinite}
+  @keyframes bob{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+
+  /* small badges/icons */
+  .tag{position:absolute;top:12px;right:12px;background:rgba(255,255,255,0.08);padding:8px 10px;border-radius:999px;font-weight:700;font-size:13px}
+
+  /* --------------- Message overlay when a gift is opened --------------- */
+  .overlay{
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:60;
+    pointer-events:none;opacity:0;transition:opacity .3s;backdrop-filter: blur(4px);
+  }
+  .overlay.active{opacity:1;pointer-events:auto}
+  .note{
+    background:linear-gradient(180deg, rgba(255,255,255,0.98), #fff);
+    color:#1c0326;padding:28px;border-radius:20px;min-width:320px;max-width:720px;
+    box-shadow:0 30px 80px rgba(0,0,0,.6);text-align:center;
+    transform-origin:center;animation:pop .42s cubic-bezier(.2,.9,.2,1);
+  }
+  @keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+
+  .note h2{margin:0;font-family:'Great Vibes',cursive;font-size:34px;color:var(--accent)}
+  .note p{margin-top:10px;color:#3a0a2a;font-size:16px}
+  .note .heartBig{font-size:40px;margin-top:12px;animation:beat 1s infinite}
+
+  /* little row under note (actions) */
+  .note .actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+  .note .actions .btn{background:linear-gradient(180deg,var(--accent),#ff9cc2);color:#2b052b}
+
+  /* --------------- Proposal full-screen cinematic scene --------------- */
+  .proposalScene{
+    position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:18px;background:radial-gradient(circle at 50% 30%, rgba(255,255,255,0.03), transparent 20%), rgba(0,0,10,0.35);
+    pointer-events:none;opacity:0;transition:opacity .8s;
+  }
+  .proposalScene.active{opacity:1;pointer-events:auto}
+  .proposalCard{
+    width:min(920px,94%);background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:24px;padding:30px;border:1px solid rgba(255,255,255,0.06);text-align:center;
+    box-shadow:0 40px 120px rgba(0,0,0,.6);
+  }
+  .proposalTitle{font-family:'Great Vibes',cursive;color:var(--gold);font-size: clamp(32px,6vw,72px);text-shadow:0 0 30px rgba(255,215,0,0.6)}
+  .proposalSub{margin-top:10px;color:#ffdfe6;font-size:20px}
+  .ring{
+    margin:18px auto 6px;width:160px;height:160px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    position:relative;filter:drop-shadow(0 20px 40px rgba(255,215,0,.2));
+  }
+  .ring .band{width:110px;height:110px;border-radius:50%;border:8px solid rgba(255,215,0,0.18);display:flex;align-items:center;justify-content:center}
+  .diamond{
+    width:48px;height:48px; transform: rotate(25deg);
+    background: linear-gradient(135deg,#fff,#e6f7ff);
+    clip-path: polygon(50% 0%, 78% 30%, 100% 55%, 70% 100%, 30% 100%, 0% 55%, 22% 30%);
+    box-shadow:0 8px 24px rgba(0,0,0,.2), 0 0 18px rgba(255,255,255,.6) inset;
+    animation: sparkle 2.2s linear infinite;
+  }
+  @keyframes sparkle{0%{transform:rotate(25deg) scale(1)}50%{transform:rotate(25deg) scale(1.06)}100%{transform:rotate(25deg) scale(1)}}
+
+  .yesRow{display:flex;gap:18px;justify-content:center;margin-top:18px}
+  .yesBtn{
+    padding:14px 28px;border-radius:14px;border:none;background:linear-gradient(90deg,var(--gold),#ffd97a);
+    color:#2b1a00;font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 12px 40px rgba(255,215,0,.18)
+  }
+  .laterBtn{padding:12px 20px;border-radius:12px;border:1px solid rgba(255,255,255,.06);background:transparent;color:var(--soft);cursor:pointer}
+
+  /* celebration text */
+  .celebrateText{font-family:'Great Vibes',cursive;color:#fff;font-size:44px;text-shadow:0 8px 40px rgba(255,0,140,.15)}
+
+  /* confetti particle style (JS draws to canvas, but adding small floating hearts) */
+  .floatHeart{
+    position:fixed;font-size:26px;z-index:150;pointer-events:none;animation:floatUp 6s linear infinite;
+  }
+  @keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-100vh) scale(.6);opacity:0}}
+
+  /* accessibility: focus outlines */
+  .btn:focus,.yesBtn:focus,.laterBtn:focus{outline:3px solid rgba(255,255,255,.08);outline-offset:3px}
+
+  /* small footer credit */
+  .credit{position:fixed;right:12px;bottom:10px;font-size:12px;color:rgba(255,255,255,.5);z-index:200}
+</style>
+</head>
+<body>
+
+<!-- Canvases (stars, fireworks, confetti) -->
+<canvas id="starsCanvas"></canvas>
+<canvas id="fireworksCanvas"></canvas>
+<canvas id="confettiCanvas"></canvas>
+
+<div class="stage">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">K</div>
+      <div>
+        <h3>For Shreya</h3>
+        <div style="font-size:12px;color:rgba(255,255,255,.6)">A little universe — open with love ✨</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="musicToggle">🔈 Music</button>
+      <button class="btn" id="restartBtn">↻ Restart</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <!-- Left: Intro + gifts -->
+    <div class="panel">
+      <h1 class="headline">A small journey for my favorite person</h1>
+      <div class="sub">Tap each character — a memory, a reason, a tiny gift.</div>
+      <div class="lead">Each reveals a message with dancing hearts. Collect all seven to reach the final moment.</div>
+
+      <div class="giftsGrid" id="giftsGrid" style="margin-top:18px;">
+        <!-- Gift 1 -->
+        <div class="gift gift--1" data-index="0" aria-label="Gift 1: memory" role="button">
+          <div class="charWrap">
+            <div class="face bob">
+              <div class="eye left"></div><div class="eye right"></div>
+              <div class="smile"></div>
+            </div>
+          </div>
+          <div class="label">Sunbeam</div>
+          <div class="tag">#1</div>
+        </div>
+
+        <!-- Gift 2 -->
+        <div class="gift gift--2" data-index="1" aria-label="Gift 2: kindness" role="button">
+          <div class="charWrap">
+            <div class="face bob" style="background:#fff6f7">
+              <div class="eye left"></div><div class="eye right"></div>
+              <div class="smile" style="border-bottom-color:#ff7eb3"></div>
+            </div>
+          </div>
+          <div class="label">Warm Hug</div>
+          <div class="tag">#2</div>
+        </div>
+
+        <!-- Gift 3 -->
+        <div class="gift gift--3" data-index="2" aria-label="Gift 3: laughter" role="button">
+          <div class="charWrap">
+            <div class="face bob" style="background:linear-gradient(180deg,#fff,#ffeef8)">
+              <div class="eye left"></div><div class="eye right"></div>
+              <div class="smile" style="border-bottom-color:#c76fe2"></div>
+            </div>
+          </div>
+          <div class="label">Little Laughter</div>
+          <div class="tag">#3</div>
+        </div>
+
+        <!-- Gift 4 -->
+        <div class="gift gift--4" data-index="3" aria-label="Gift 4: support" role="button">
+          <div class="charWrap">
+            <div class="face bob" style="background:#fffef2">
+              <div class="eye left"></div><div class="eye right"></div>
+              <div class="smile" style="border-bottom-color:#8DC26F"></div>
+            </div>
+          </div>
+          <div class="label">Safe Place</div>
+          <div class="tag">#4</div>
+        </div>
+
+        <!-- Gift 5 -->
+        <div class="gift gift--5" data-index="4" aria-label="Gift 5: adventure" role="button">
+          <div class="charWrap">
+            <div class="face bob" style="background:#f0fbff">
+              <div class="eye left"></div><div class="eye right"></div>
+              <div class="smile" style="border-bottom-color:#0099ff"></div>
+            </div>
+          </div>
+          <div class="label">Blue Skies</div>
+          <div class="tag">#5</div>
+        </div>
+
+        <!-- Gift 6 -->
+        <div class="gift gift--6" data-index="5" aria-label="Gift 6: passion" role="button">
+          <div class="charWrap">
+            <div class="face bob" style="background:#fff0f4">
+              <div class="eye left"></div><div class="eye right"></div>
+              <div class="smile" style="border-bottom-color:#ff4d6d"></div>
+            </div>
+          </div>
+          <div class="label">Bright Heart</div>
+          <div class="tag">#6</div>
+        </div>
+
+        <!-- Gift 7 -->
+        <div class="gift gift--7" data-index="6" aria-label="Gift 7: forever" role="button">
+          <div class="charWrap">
+            <div class="face bob" style="background:#fff8ec">
+              <div class="eye left"></div><div class="eye right"></div>
+              <div class="smile" style="border-bottom-color:#f7b06a"></div>
+            </div>
+          </div>
+          <div class="label">Promise</div>
+          <div class="tag">#7</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Storyboard & helper -->
+    <div class="panel rightCol" style="display:flex;flex-direction:column;gap:12px;">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div style="width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#ff9a9e,#fecfef);display:flex;align-items:center;justify-content:center;font-weight:800;color:#2b052b">S</div>
+        <div>
+          <div style="font-weight:800">Start the little tale</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.6)">Tap the characters to open notes. Collect all seven.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:6px">
+        <div style="font-weight:700;color:#ffdfe6">Collected</div>
+        <div id="collectedBar" style="height:12px;border-radius:999px;background:rgba(255,255,255,0.04);margin-top:8px;overflow:hidden">
+          <div id="collectedFill" style="height:100%;width:0%;background:linear-gradient(90deg,var(--accent),#ff9cc2)"></div>
+        </div>
+        <div id="collectedText" style="margin-top:8px;font-size:13px;color:rgba(255,255,255,.6)">0 of 7</div>
+      </div>
+
+      <div style="border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:12px;margin-top:12px">
+        <div style="font-weight:700">Little Notes</div>
+        <div id="notesList" style="margin-top:8px;font-size:14px;color:rgba(255,255,255,.75)">—</div>
+      </div>
+
+      <div style="margin-top:auto;">
+        <div style="font-size:12px;color:rgba(255,255,255,.7);margin-bottom:8px">Hint: Press <strong>Space</strong> to toggle music & <strong>R</strong> to restart.</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" id="showAllBtn">Show All Notes</button>
+          <button class="btn" id="secretBtn">Little Secret ✨</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay note -->
+<div class="overlay" id="overlay">
+  <div class="note" id="noteCard" role="dialog" aria-live="polite">
+    <h2 id="noteTitle">For You</h2>
+    <p id="noteBody">A tiny note appears here.</p>
+    <div class="heartBig" id="noteHeart">💖</div>
+    <div class="actions">
+      <button class="btn" id="closeNote">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Proposal Scene -->
+<div class="proposalScene" id="proposalScene" aria-hidden="true">
+  <div class="proposalCard">
+    <div class="proposalTitle">Shreya — will you marry me?</div>
+    <div class="proposalSub">I saved the best note for the last. This heart is yours forever.</div>
+
+    <div class="ring" aria-hidden="true">
+      <div class="band">
+        <div class="diamond"></div>
+      </div>
+    </div>
+
+    <div style="margin-top:8px;color:rgba(255,255,255,.9)">If your answer is yes...</div>
+    <div class="yesRow">
+      <button class="yesBtn" id="yesBtn">YES — A Thousand Times Yes 💖</button>
+      <button class="laterBtn" id="noBtn">Hold on (not yet)</button>
+    </div>
+    <div style="margin-top:18px" class="celebrateText" id="finalConfettiText" aria-hidden="true"></div>
+  </div>
+</div>
+
+<div class="credit">Made with ♥ — press ESC to mute/close overlays</div>
+
+<!-- Audio (optional: replace src with your mp3 link) -->
+<audio id="bgMusic" loop preload="none" src=""></audio>
+
+<script>
+/* ======================================================
+   BIG, INTERACTIVE PROPOSAL PAGE - Main JS
+   - Stars canvas
+   - Gift interactions, notes & hearts
+   - Collected counter
+   - Proposal cinematic with fireworks & confetti
+   - Music toggle, keyboard shortcuts
+   ====================================================== */
+
+/* ---------- Utility ---------- */
+const q = sel => document.querySelector(sel);
+const qa = sel => Array.from(document.querySelectorAll(sel));
+const rand = (a,b)=> a + Math.random()*(b-a);
+
+/* ---------- Global state ---------- */
+const GIFT_MESSAGES = [
+  {title:"Sunbeam", text:"You are the light that brightens my ordinary days. I love you for just being you."},
+  {title:"Warm Hug", text:"Your kindness makes everything gentler. I want to be your support, always."},
+  {title:"Little Laughter", text:"Your laugh is my favorite song. Every moment with you becomes a cherished memory."},
+  {title:"Safe Place", text:"I feel at home with you. With you, life feels safe and adventurous at once."},
+  {title:"Blue Skies", text:"You make every plan feel like an adventure; I love building dreams with you."},
+  {title:"Bright Heart", text:"Your spirit and passion light up everything around you; I'm endlessly proud of you."},
+  {title:"Promise", text:"I want to be there for you — today, tomorrow, and for the rest of our story."}
+];
+
+let collectedSet = new Set();
+let collectedOrder = [];
+
+/* ---------- DOM handles ---------- */
+const giftsGrid = q('#giftsGrid');
+const overlay = q('#overlay');
+const noteCard = q('#noteCard');
+const noteTitle = q('#noteTitle');
+const noteBody = q('#noteBody');
+const noteHeart = q('#noteHeart');
+const closeNoteBtn = q('#closeNote');
+
+const collectedFill = q('#collectedFill');
+const collectedText = q('#collectedText');
+const notesList = q('#notesList');
+
+const proposalScene = q('#proposalScene');
+const yesBtn = q('#yesBtn');
+const noBtn = q('#noBtn');
+const finalConfettiText = q('#finalConfettiText');
+
+const musicToggle = q('#musicToggle');
+const bgMusic = q('#bgMusic');
+const restartBtn = q('#restartBtn');
+const showAllBtn = q('#showAllBtn');
+const secretBtn = q('#secretBtn');
+
+/* ---------- Stars canvas ---------- */
+const starsCanvas = q('#starsCanvas');
+const starsCtx = starsCanvas.getContext('2d');
+function resizeCanvases(){ [starsCanvas, q('#fireworksCanvas'), q('#confettiCanvas')].forEach(c => {c.width = innerWidth; c.height = innerHeight;}); }
+window.addEventListener('resize', resizeCanvases);
+resizeCanvases();
+
+let stars = [];
+function initStars(){
+  stars = [];
+  const count = Math.max(120, Math.floor(innerWidth/8));
+  for(let i=0;i<count;i++){
+    stars.push({x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:Math.random()*1.6, t:Math.random()*Math.PI*2, s:Math.random()*0.02+0.005});
+  }
+}
+initStars();
+
+function drawStars(){
+  starsCtx.clearRect(0,0,starsCanvas.width, starsCanvas.height);
+  for(const s of stars){
+    const tw = 0.5 + Math.sin(s.t)*0.5;
+    starsCtx.beginPath();
+    starsCtx.fillStyle = `rgba(255,255,255,${0.65*tw})`;
+    starsCtx.arc(s.x, s.y, s.r* (0.6 + tw*0.9), 0, Math.PI*2);
+    starsCtx.fill();
+    s.t += s.s;
+  }
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* ---------- Gift interactions ---------- */
+function openGift(index, el, clientX, clientY){
+  if(collectedSet.has(index)) {
+    // Already opened: small bounce + show message again
+    showNote(index);
+    burstLittleHearts(clientX, clientY);
+    return;
+  }
+  collectedSet.add(index);
+  collectedOrder.push(index);
+  updateCollectedUI();
+  showNote(index);
+  // small pop fireworks
+  const fx = (clientX || innerWidth/2), fy = (clientY || innerHeight/2);
+  fireworkBurst(fx, fy, 20);
+  burstLittleHearts(fx, fy, 14);
+  // sparkle confetti
+  makeConfetti(16);
+  // If all collected, trigger final scene after a short delay
+  if(collectedSet.size === GIFT_MESSAGES.length){
+    setTimeout(()=>startProposalCinematic(), 900);
+  }
+}
+
+function showNote(index){
+  const msg = GIFT_MESSAGES[index];
+  noteTitle.textContent = msg.title;
+  noteBody.textContent = msg.text;
+  noteHeart.textContent = ['💖','💘','💞','💕','💗'][Math.floor(Math.random()*5)];
+  overlay.classList.add('active');
+  // add to notes list
+  refreshNotesList();
+}
+
+function closeNote(){
+  overlay.classList.remove('active');
+}
+
+/* ---------- UI updates ---------- */
+function updateCollectedUI(){
+  const n = collectedSet.size;
+  const pct = (n / GIFT_MESSAGES.length) * 100;
+  collectedFill.style.width = pct + '%';
+  collectedText.textContent = `${n} of ${GIFT_MESSAGES.length}`;
+  refreshNotesList();
+}
+function refreshNotesList(){
+  if(collectedOrder.length === 0){ notesList.textContent = '—'; return; }
+  notesList.innerHTML = collectedOrder.map(i=>`<div style="margin-bottom:6px">• <strong>${GIFT_MESSAGES[i].title}:</strong> ${GIFT_MESSAGES[i].text.slice(0,48)}${GIFT_MESSAGES[i].text.length>48?'...':''}</div>`).join('');
+}
+
+/* ---------- Attach click handlers to gifts ---------- */
+qa('.gift').forEach(g => {
+  g.addEventListener('click', (ev)=>{
+    const idx = Number(g.getAttribute('data-index'));
+    // pass client coords for nice heart bursts
+    openGift(idx, g, ev.clientX, ev.clientY);
+  });
+  // keyboard accessibility
+  g.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.click(); } });
+});
+
+/* overlay close */
+closeNoteBtn.addEventListener('click', closeNote);
+overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeNote(); });
+
+/* ---------- Little hearts burst ---------- */
+function burstLittleHearts(x,y, count=10){
+  for(let i=0;i<count;i++){
+    const h = document.createElement('div');
+    h.className = 'floatHeart';
+    h.textContent = ['❤️','💖','💘','💕','💞'][Math.floor(Math.random()*5)];
+    document.body.appendChild(h);
+    h.style.left = (x + rand(-60,60)) + 'px';
+    h.style.top = (y + rand(-30,30)) + 'px';
+    h.style.fontSize = (12 + Math.random()*28) + 'px';
+    h.style.transform = `translateY(0)`;
+    setTimeout(()=>h.remove(), 4500);
+  }
+}
+
+/* ---------- Fireworks Canvas ---------- */
+const fwCanvas = q('#fireworksCanvas');
+const fwCtx = fwCanvas.getContext('2d');
+
+let fireworksParticles = [];
+function fireworkBurst(x,y, n=60){
+  const colors = ['#ff416c','#ffd166','#00ffcc','#7afcff','#ffd700','#ff7eb3'];
+  for(let i=0;i<n;i++){
+    const angle = Math.random()*Math.PI*2;
+    const speed = rand(1.6,6.6);
+    fireworksParticles.push({
+      x,y,
+      vx: Math.cos(angle)*speed,
+      vy: Math.sin(angle)*speed,
+      life: 60 + Math.random()*40,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      r: 2+Math.random()*3
+    });
+  }
+}
+
+function renderFireworks(){
+  fwCtx.clearRect(0,0,fwCanvas.width,fwCanvas.height);
+  for(let i=fireworksParticles.length-1;i>=0;i--){
+    const p = fireworksParticles[i];
+    fwCtx.beginPath();
+    fwCtx.fillStyle = p.color;
+    fwCtx.globalAlpha = Math.max(0, p.life/100);
+    fwCtx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    fwCtx.fill();
+    p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.vx *= 0.996; p.vy *= 0.996;
+    p.life--;
+    if(p.life <= 0) fireworksParticles.splice(i,1);
+  }
+  requestAnimationFrame(renderFireworks);
+}
+renderFireworks();
+
+/* ---------- Confetti Canvas (lightweight particles) ---------- */
+const confCanvas = q('#confettiCanvas');
+const confCtx = confCanvas.getContext('2d');
+let confettiParts = [];
+
+function makeConfetti(count=40){
+  for(let i=0;i<count;i++){
+    confettiParts.push({
+      x: rand(0, innerWidth),
+      y: rand(-50, -10),
+      w: rand(6,14),
+      h: rand(8,18),
+      vx: rand(-1.6,1.6),
+      vy: rand(1,4),
+      r: rand(0,360),
+      color: `hsl(${rand(0,360)},80%,60%)`,
+      spin: rand(-0.08,0.08)
+    });
+  }
+}
+function renderConfetti(){
+  confCtx.clearRect(0,0,confCanvas.width,confCanvas.height);
+  for(let i=confettiParts.length-1;i>=0;i--){
+    const p = confettiParts[i];
+    confCtx.save();
+    confCtx.translate(p.x, p.y);
+    confCtx.rotate(p.r);
+    confCtx.fillStyle = p.color;
+    confCtx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    confCtx.restore();
+    p.x += p.vx; p.y += p.vy; p.r += p.spin;
+    if(p.y > innerHeight + 40) confettiParts.splice(i,1);
+  }
+  requestAnimationFrame(renderConfetti);
+}
+renderConfetti();
+
+/* ---------- Background auto-fireworks (gentle) ---------- */
+setInterval(()=> {
+  fireworkBurst(rand(60, innerWidth-60), rand(60, innerHeight/2), 28);
+}, 2200);
+
+/* ---------- Proposal Cinematic ---------- */
+function startProposalCinematic(){
+  // Slight dramatic pause then show proposal overlay
+  proposalScene.classList.add('active');
+
+  // Ring float: subtle repeated bursts and hearts
+  const midX = innerWidth/2, midY = innerHeight/2;
+  // fireworks and confetti for dramatic effect
+  let bursts = 20;
+  const interval = setInterval(()=>{
+    fireworkBurst(rand(midX-300, midX+300), rand(midY-220, midY-120), 36);
+    makeConfetti(28);
+    bursts--;
+    if(bursts <= 0) {
+      clearInterval(interval);
+      // keep gentle fireworks ongoing
+      setInterval(()=> { fireworkBurst(rand(midX-400, midX+400), rand(midY-300, midY-80), 18); }, 900);
+    }
+  }, 420);
+
+  // floating hearts raining
+  const heartInterval = setInterval(()=>{
+    const h = document.createElement('div');
+    h.className = 'floatHeart';
+    h.textContent = '💖';
+    h.style.left = rand(10,90) + 'vw';
+    h.style.fontSize = rand(20,48) + 'px';
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(), 9000);
+  }, 240);
+
+  // small cinematic type-out of final line
+  let finalLine = "Shreya — will you marry me?";
+  finalConfettiText.textContent = "";
+  let i=0;
+  const typer = setInterval(()=>{
+    finalConfettiText.textContent += finalLine[i++];
+    if(i >= finalLine.length) clearInterval(typer);
+  }, 80);
+
+  // Attach YES handler (already bound below)
+}
+
+/* ---------- Final YES celebration ---------- */
+yesBtn.addEventListener('click', ()=>{
+  // big confetti + fireworks + message
+  makeConfetti(250);
+  for(let i=0;i<12;i++) fireworkBurst(rand(100, innerWidth-100), rand(80, innerHeight/2), 80);
+  finalConfettiText.textContent = "She said YES! ✨💍✨";
+  finalConfettiText.style.fontSize = '48px';
+  // louder heart rain
+  for(let j=0;j<40;j++){
+    setTimeout(()=> {
+      const h = document.createElement('div');
+      h.className = 'floatHeart';
+      h.textContent = ['💖','💍','🎉','💘'][Math.floor(Math.random()*4)];
+      h.style.left = rand(10,90) + 'vw';
+      h.style.fontSize = rand(20,64) + 'px';
+      document.body.appendChild(h);
+      setTimeout(()=>h.remove(), 9000);
+    }, j*120);
+  }
+  // optional music swell
+  tryPlayMusic();
+});
+
+noBtn.addEventListener('click', ()=>{
+  // close scene or do a soft hug
+  proposalScene.classList.remove('active');
+});
+
+/* ---------- Music Toggle ---------- */
+let musicPlaying = false;
+musicToggle.addEventListener('click', toggleMusic);
+function toggleMusic(){
+  if(!bgMusic.src){ // no default audio - user must add src manually - show a gentle notice
+    alert("No audio source is embedded. Replace the audio element src in the HTML with your chosen mp3 to enable music.");
+    return;
+  }
+  if(musicPlaying){ bgMusic.pause(); musicPlaying=false; musicToggle.textContent = '🔈 Music'; }
+  else{ bgMusic.play().catch(()=>{}); musicPlaying=true; musicToggle.textContent = '🔊 Music'; }
+}
+function tryPlayMusic(){
+  if(bgMusic.src && !musicPlaying){
+    bgMusic.currentTime = 0;
+    bgMusic.play().catch(()=>{});
+    musicPlaying = true;
+    musicToggle.textContent = '🔊 Music';
+  }
+}
+
+/* ---------- Keyboard shortcuts ---------- */
+window.addEventListener('keydown', (e)=>{
+  if(e.code === 'Space'){ e.preventDefault(); toggleMusic(); }
+  if(e.key.toLowerCase() === 'r'){ location.reload(); }
+  if(e.key === 'Escape'){ // close overlays
+    overlay.classList.remove('active');
+    proposalScene.classList.remove('active');
+  }
+});
+
+/* ---------- Restart button ---------- */
+restartBtn.addEventListener('click', ()=>location.reload());
+
+/* ---------- Show all notes snapshot ---------- */
+showAllBtn.addEventListener('click', ()=>{
+  if(collectedOrder.length===0){ alert("You haven't opened any notes yet — tap the characters!"); return; }
+  const full = collectedOrder.map(i=>`• ${GIFT_MESSAGES[i].title}: ${GIFT_MESSAGES[i].text}`).join('\n\n');
+  alert("Notes collected:\n\n" + full);
+});
+
+/* ---------- Secret easter button ---------- */
+secretBtn.addEventListener('click', ()=>{
+  // small surprise: fling a gentle long confetti and a personalized micro-note
+  makeConfetti(80);
+  fireworkBurst(innerWidth/2, innerHeight/2 - 80, 120);
+  setTimeout(()=> alert("Psst — she already has your heart. ❤️"), 600);
+});
+
+/* ---------- Optional: autoplay small sample on first interaction ---------- */
+document.addEventListener('click', function initOnce(){
+  // mobile browsers require a user interaction to play audio; after first click we can safely allow audio play if src provided
+  document.removeEventListener('click', initOnce);
+  // small welcome twinkle
+  fireworkBurst(innerWidth/2, innerHeight/4, 40);
+});
+
+/* ---------- Optional preloader for audio (if user supplies a src) ---------- */
+bgMusic.addEventListener('canplay', ()=>{ /* ready */ });
+
+/* ======================================================
+   DONE
+   ====================================================== */
+</script>
+</body>
+</html>
